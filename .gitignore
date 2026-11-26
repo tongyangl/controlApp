@@ -1,0 +1,17 @@
+# .NET / Build outputs
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+.vs/
+
+# WebView2 runtime user data
+*.WebView2/
+EBWebView/
+
+# OS & Logs
+Thumbs.db
+desktop.ini
+*.log
