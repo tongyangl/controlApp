@@ -1,0 +1,30 @@
+# PulseDeck (controlApp) AI 协作与开发规范
+
+## 1. 语言与沟通规范
+- 思考过程、进度说明与回复均使用**简体中文**。
+- 软件界面文案默认使用**简体中文**，保留通用硬件/性能专业缩写（如 `FPS`、`1% Low`、`CPU`、`GPU`、`VRAM`、`RAM`、`DPI`、`Bluetooth` 等）。
+
+## 2. Git 版本控制规范
+- **提交信息统一使用中文**，推荐格式：`<类型>(<模块>): <中文说明>`，例如：
+  - `feat(外设): 新增 ROG 2.4G 接收器电量解析`
+  - `fix(界面): 修复窗口拖动与缩放异常`
+  - `refactor(监控): 优化 ETW 帧率采样性能`
+- **合理聚合提交**：不需要每次细微改动都单独生成一个 commit；应按**完整功能模块、阶段性里程碑或一组相关问题修复**适度聚合后再提交，保持 Git 历史干净可读。
+- 未经明确要求，不主动修改已推送到远端（`origin`）的历史提交，也不自动执行 `git push`。
+
+## 3. 项目定位与目标硬件
+- **项目定位**：个人专属轻量级 PC 通用外设电量监控 + 反作弊安全的游戏内性能 OSD 悬浮窗软件。
+- **重点适配外设（含蓝牙 / 2.4G 接收器 / USB 有线）**：
+  - 罗技鼠标（Logitech HID++ 2.0 / 蓝牙）
+  - 华硕 ROG 键盘（蓝牙 / 2.4G / USB HID）
+  - 索尼耳机（蓝牙 / INZONE USB 接收器）
+  - Xbox 手柄（XInput / 蓝牙）
+  - PS5 手柄（DualSense / DualSense Edge USB & 蓝牙 HID）
+- **显卡与游戏安全红线**：
+  - 主力显卡为 **NVIDIA**，优先使用官方用户态 `nvml.dll` 读取 GPU 指标。
+  - 游戏帧率与浮层必须遵循**零 DLL 注入、不读写游戏进程内存**原则（使用 ETW + Click-Through 透明穿透窗口），兼容常见反作弊环境。
+
+## 4. 技术栈与构建约定
+- 技术栈：`.NET 8 (C# / WPF)` + `Edge WebView2`（主界面，关闭至托盘自动释放）+ 原生 WPF 硬件加速透明悬浮窗（游戏 OSD）。
+- 发布命令：`dotnet publish src/PulseDeck/PulseDeck.csproj -c Release -r win-x64 --self-contained false -o publish`
+- 每次交付前确保编译 **0 错误、0 警告**；若目标 `PulseDeck.exe` 正在运行，先关闭旧进程再重新发布并视情况重启验证。
