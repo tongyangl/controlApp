@@ -39,6 +39,16 @@ public sealed class AppSettings
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool LaunchOnStartup { get; set; } = false;
 
+    // Desktop peripheral battery widget settings
+    public bool ShowDesktopWidget { get; set; } = true;
+    public bool WidgetTopmost { get; set; } = false;
+    public bool WidgetLocked { get; set; } = false;
+    public bool WidgetCompactHorizontal { get; set; } = false;
+    public bool WidgetHideInGame { get; set; } = true;
+    public double WidgetOpacity { get; set; } = 0.88;
+    public double? WidgetLeft { get; set; }
+    public double? WidgetTop { get; set; }
+
     public List<string> GameWhitelist { get; set; } = new()
     {
         "Cyberpunk2077", "eldenring", "cs2", "VALORANT-Win64-Shipping",

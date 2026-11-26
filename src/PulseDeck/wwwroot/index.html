@@ -105,6 +105,10 @@
                 <span class="dot dot-green"></span>
                 <span id="onlineCountText">0 台设备在线</span>
               </div>
+              <button class="summary-pill accent clickable" id="btnQuickWidget">
+                <span class="dot dot-green"></span>
+                <span id="widgetBadge">桌面小组件: 开启</span>
+              </button>
               <button class="summary-pill accent clickable" id="btnQuickAutoHud">
                 <span class="dot dot-cyan"></span>
                 <span id="autoHudBadge">自动游戏 HUD: 开启</span>
@@ -319,6 +323,62 @@
           </div>
 
           <div class="panel-card settings-card">
+            <div class="card-kicker" style="margin-bottom:8px;">桌面外设电量小组件（可直接在桌面拖动位置）</div>
+
+            <label class="toggle-row">
+              <div>
+                <strong>启用桌面外设电量小组件</strong>
+                <div class="row-desc">在 Windows 桌面直接展示鼠标、耳机、键盘与手柄的实时电量</div>
+              </div>
+              <input type="checkbox" id="optShowWidget" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>横向紧凑胶囊样式</strong>
+                <div class="row-desc">关闭为竖向详细卡片，开启为单行超紧凑横向电量条</div>
+              </div>
+              <input type="checkbox" id="optWidgetHorizontal" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>桌面小组件始终置顶</strong>
+                <div class="row-desc">默认贴在桌面不遮挡普通应用窗口；开启后浮在其他窗口之上</div>
+              </div>
+              <input type="checkbox" id="optWidgetTopmost" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>锁定小组件位置</strong>
+                <div class="row-desc">防止误拖动小组件（右键小组件也可快速解锁或调整）</div>
+              </div>
+              <input type="checkbox" id="optWidgetLocked" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>进入游戏时自动隐藏桌面小组件</strong>
+                <div class="row-desc">玩游戏时自动避让，退出游戏切回桌面后自动恢复显示</div>
+              </div>
+              <input type="checkbox" id="optWidgetHideInGame" />
+            </label>
+
+            <div class="slider-group" style="margin: 10px 0 14px;">
+              <div class="slider-head">
+                <span>桌面小组件透明度</span>
+                <span class="mono" id="valWidgetOpacity">88%</span>
+              </div>
+              <input type="range" id="rngWidgetOpacity" min="40" max="100" step="2" value="88" />
+            </div>
+
+            <div style="margin-bottom: 18px;">
+              <button class="btn-ghost" id="btnResetWidgetPos">重置小组件位置到桌面右上角</button>
+            </div>
+
+            <div class="card-kicker" style="margin-bottom:8px;">系统与传感器</div>
+
             <label class="toggle-row">
               <div>
                 <strong>关闭窗口时最小化至系统托盘</strong>

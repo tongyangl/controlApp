@@ -184,6 +184,16 @@ public partial class MainWindow : Window
                     _app.ShowTestLowBatteryToast();
                     break;
 
+                case "toggleDesktopWidget":
+                    _app.ToggleDesktopWidget();
+                    PushFullState();
+                    break;
+
+                case "resetWidgetPosition":
+                    _app.ResetDesktopWidgetPosition();
+                    PushFullState();
+                    break;
+
                 case "restartAsAdmin":
                     _app.RestartAsAdministrator();
                     break;

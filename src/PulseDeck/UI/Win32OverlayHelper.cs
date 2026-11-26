@@ -42,6 +42,16 @@ internal static class Win32OverlayHelper
         _ = SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
     }
 
+    public static void MakeDesktopWidgetStyle(Window window)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        int exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
+        exStyle |= WS_EX_TOOLWINDOW;
+        _ = SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
+    }
+
     public static void ApplyWindows11RoundedCorners(Window window)
     {
         try

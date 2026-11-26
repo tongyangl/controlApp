@@ -23,6 +23,7 @@ public partial class App : Application
     private MainWindow? _mainWindow;
     private OverlayWindow? _overlayWindow;
     private LowBatteryToastWindow? _toastWindow;
+    private DesktopWidgetWindow? _desktopWidget;
 
     private bool _manualOverlayOverride;
     private bool _manualOverlayHiddenInGame;
@@ -53,6 +54,9 @@ public partial class App : Application
         _overlayWindow = new OverlayWindow();
         _overlayWindow.ApplySettings(Settings.Current);
         _toastWindow = new LowBatteryToastWindow();
+        _desktopWidget = new DesktopWidgetWindow(this);
+        _desktopWidget.ApplySettings(Settings.Current);
+        SyncDesktopWidgetVisibility();
 
         InitSystemTray();
         InitGlobalHotkeys();
@@ -133,6 +137,26 @@ public partial class App : Application
         });
     }
 
+    public void ToggleDesktopWidget()
+    {
+        Settings.Update(cfg => cfg.ShowDesktopWidget = !cfg.ShowDesktopWidget);
+    }
+
+    public void ResetDesktopWidgetPosition()
+    {
+        Dispatcher.Invoke(() =>
+        {
+            if (_desktopWidget is null) return;
+            _desktopWidget.PositionDefaultTopRight();
+            Settings.Update(cfg =>
+            {
+                cfg.ShowDesktopWidget = true;
+                cfg.WidgetLeft = Math.Round(_desktopWidget.Left);
+                cfg.WidgetTop = Math.Round(_desktopWidget.Top);
+            });
+        });
+    }
+
     public void ShowTestLowBatteryToast()
     {
         Dispatcher.Invoke(() =>
@@ -176,7 +200,9 @@ public partial class App : Application
         Dispatcher.BeginInvoke(() =>
         {
             _overlayWindow?.ApplySettings(cfg);
+            _desktopWidget?.ApplySettings(cfg);
             SyncOverlayVisibility();
+            SyncDesktopWidgetVisibility();
             _mainWindow?.PushFullState();
         });
     }
@@ -186,6 +212,7 @@ public partial class App : Application
         Dispatcher.BeginInvoke(() =>
         {
             UpdateTrayTooltip(list);
+            _desktopWidget?.UpdateDevices(list);
             _mainWindow?.PushPeripherals(list);
         });
     }
@@ -218,8 +245,32 @@ public partial class App : Application
                 _manualOverlayHiddenInGame = false;
 
             SyncOverlayVisibility();
+            SyncDesktopWidgetVisibility();
             _mainWindow?.PushFullState();
         });
+    }
+
+    private void SyncDesktopWidgetVisibility()
+    {
+        if (_desktopWidget is null) return;
+        var cfg = Settings.Current;
+        bool inGame = Telemetry.GetSnapshot().IsInGame;
+        bool shouldShow = cfg.ShowDesktopWidget && !(cfg.WidgetHideInGame && inGame);
+
+        if (shouldShow)
+        {
+            if (!_desktopWidget.IsVisible)
+            {
+                _desktopWidget.ApplySettings(cfg);
+                _desktopWidget.UpdateDevices(Peripherals.GetSnapshot());
+                _desktopWidget.Show();
+            }
+        }
+        else
+        {
+            if (_desktopWidget.IsVisible)
+                _desktopWidget.Hide();
+        }
     }
 
     private void SyncOverlayVisibility()
@@ -257,6 +308,7 @@ public partial class App : Application
 
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("打开 PulseDeck 主界面", null, (_, _) => ShowMainWindow());
+        menu.Items.Add("显示 / 隐藏桌面电量小组件", null, (_, _) => ToggleDesktopWidget());
         menu.Items.Add("显示 / 隐藏游戏浮层 (Alt+Z)", null, (_, _) => HandleToggleHotkey());
         menu.Items.Add("切换浮层位置 左上 ↔ 右上 (Alt+Shift+O)", null, (_, _) => CycleOverlayCorner());
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -394,6 +446,7 @@ public partial class App : Application
             _mainWindow?.ForceCloseWindow();
             _overlayWindow?.Close();
             _toastWindow?.Close();
+            _desktopWidget?.Close();
 
             Peripherals.Dispose();
             Telemetry.Dispose();

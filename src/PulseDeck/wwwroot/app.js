@@ -115,6 +115,9 @@
     renderPeripherals();
   };
 
+  document.getElementById("btnQuickWidget").onclick = () => send("toggleDesktopWidget");
+  document.getElementById("btnResetWidgetPos").onclick = () => send("resetWidgetPosition");
+
   document.getElementById("btnQuickAutoHud").onclick = () => {
     if (!state.settings) return;
     const next = { ...state.settings, autoShowOverlayInGame: !state.settings.autoShowOverlayInGame };
@@ -153,6 +156,18 @@
   bindCheckbox("optMinToTray", "minimizeToTrayOnClose");
   bindCheckbox("optStartup", "launchOnStartup");
   bindCheckbox("optDeepCpu", "enableDeepCpuSensors");
+  bindCheckbox("optShowWidget", "showDesktopWidget");
+  bindCheckbox("optWidgetHorizontal", "widgetCompactHorizontal");
+  bindCheckbox("optWidgetTopmost", "widgetTopmost");
+  bindCheckbox("optWidgetLocked", "widgetLocked");
+  bindCheckbox("optWidgetHideInGame", "widgetHideInGame");
+
+  document.getElementById("rngWidgetOpacity").addEventListener("input", (e) => {
+    const val = Number(e.target.value);
+    document.getElementById("valWidgetOpacity").textContent = `${val}%`;
+    if (!state.settings) return;
+    send("updateSettings", { settings: { ...state.settings, widgetOpacity: val / 100 } });
+  });
 
   document.getElementById("rngOpacity").addEventListener("input", (e) => {
     const val = Number(e.target.value);
@@ -409,8 +424,20 @@
     const s = state.settings;
     if (!s) return;
 
+    document.getElementById("widgetBadge").textContent =
+      `桌面小组件: ${s.showDesktopWidget ? "开启" : "关闭"}`;
     document.getElementById("autoHudBadge").textContent =
       `自动游戏 HUD: ${s.autoShowOverlayInGame ? "开启" : "关闭"}`;
+
+    document.getElementById("optShowWidget").checked = !!s.showDesktopWidget;
+    document.getElementById("optWidgetHorizontal").checked = !!s.widgetCompactHorizontal;
+    document.getElementById("optWidgetTopmost").checked = !!s.widgetTopmost;
+    document.getElementById("optWidgetLocked").checked = !!s.widgetLocked;
+    document.getElementById("optWidgetHideInGame").checked = !!s.widgetHideInGame;
+
+    const wOpPct = Math.round((s.widgetOpacity ?? 0.88) * 100);
+    document.getElementById("rngWidgetOpacity").value = wOpPct;
+    document.getElementById("valWidgetOpacity").textContent = `${wOpPct}%`;
 
     document.getElementById("optAutoShow").checked = !!s.autoShowOverlayInGame;
     document.getElementById("optShowFps").checked = !!s.showFps;
