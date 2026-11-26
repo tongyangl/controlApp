@@ -16,3 +16,6 @@ EBWebView/
 Thumbs.db
 desktop.ini
 *.log
+
+# Local AI collaboration rules
+.ai
