@@ -67,7 +67,7 @@ public sealed class VendorHidProvider : IPeripheralProvider
             if (ct.IsCancellationRequested) break;
             int pid = group.Key;
 
-            if (vid == SonyVid && SonyControllerPids.Contains(pid))
+            if (vid == SonyVid && (SonyControllerPids.Contains(pid) || SonyInzoneProvider.KnownInzonePids.Contains(pid)))
                 continue;
 
             var first = group.First();

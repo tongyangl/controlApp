@@ -23,6 +23,7 @@ public sealed class PeripheralManager : IDisposable
         _providers = new List<IPeripheralProvider>
         {
             new LogitechHidppProvider(),
+            new SonyInzoneProvider(),
             new BluetoothBatteryProvider(),
             new DualSenseProvider(),
             new XboxGamepadProvider(),
