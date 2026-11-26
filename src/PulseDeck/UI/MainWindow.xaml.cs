@@ -201,7 +201,7 @@ public partial class MainWindow : Window
                     break;
 
                 case "windowDrag":
-                    try { DragMove(); } catch { /* ignore */ }
+                    Win32OverlayHelper.BeginWindowDrag(this);
                     break;
             }
         }

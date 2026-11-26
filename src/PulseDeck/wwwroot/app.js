@@ -71,10 +71,18 @@
     }
   }
 
-  // Titlebar drag & controls
-  document.getElementById("titlebar").addEventListener("mousedown", (e) => {
+  // Titlebar drag, double-click maximize & controls
+  const titlebar = document.getElementById("titlebar");
+  titlebar.addEventListener("mousedown", (e) => {
     if (e.target.closest("button")) return;
-    if (e.button === 0) send("windowDrag");
+    if (e.button === 0 && e.detail === 1) {
+      e.preventDefault();
+      send("windowDrag");
+    }
+  });
+  titlebar.addEventListener("dblclick", (e) => {
+    if (e.target.closest("button")) return;
+    send("windowMaximize");
   });
   document.getElementById("btnMin").onclick = () => send("windowMinimize");
   document.getElementById("btnMax").onclick = () => send("windowMaximize");
