@@ -1,0 +1,25 @@
+<Window x:Class="PulseDeck.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="PulseDeck — 外设监控与游戏性能中心"
+        Width="1120"
+        Height="720"
+        MinWidth="960"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="#0D0F14">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="12"/>
+    </WindowChrome.WindowChrome>
+
+    <Border BorderBrush="#262C38" BorderThickness="1" Background="#0D0F14">
+        <wv2:WebView2 x:Name="WebView" DefaultBackgroundColor="#0D0F14"/>
+    </Border>
+</Window>

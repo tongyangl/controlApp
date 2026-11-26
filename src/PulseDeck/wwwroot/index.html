@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseDeck</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-left">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" stroke="#38BDF8" stroke-width="1.6" fill="#0F172A"/>
+            <path d="M5 13H8.5L10.8 7.5L13.5 16.5L15.8 11.5H19" stroke="#34E8B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">PulseDeck</span>
+        </div>
+        <div class="status-pill" id="monitorStatusPill">
+          <span class="dot dot-green"></span>
+          <span>监控运行中</span>
+        </div>
+        <button class="elevate-pill hidden" id="btnElevate" title="Windows 无注入 ETW 实时帧率采集需要管理员权限">
+          <span class="dot dot-amber"></span>
+          <span>以管理员重启启用实时 FPS</span>
+        </button>
+        <div class="status-pill subtle hidden" id="elevatedPill">
+          <span class="dot dot-cyan"></span>
+          <span>ETW 帧率已就绪</span>
+        </div>
+      </div>
+      <div class="titlebar-actions">
+        <button class="win-btn" id="btnMin" title="最小化">
+          <svg width="12" height="12" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button class="win-btn" id="btnMax" title="最大化">
+          <svg width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="win-btn close" id="btnClose" title="关闭（最小化至系统托盘）">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="peripherals">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="7" y="3" width="10" height="18" rx="5"/>
+              <line x1="12" y1="7" x2="12" y2="10.5" stroke-linecap="round"/>
+            </svg>
+            <span>外设中心</span>
+          </button>
+          <button class="nav-item" data-tab="system">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>系统监控</span>
+          </button>
+          <button class="nav-item" data-tab="hud">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="4" width="20" height="14" rx="2.5"/>
+              <rect x="4.5" y="6.5" width="7" height="4.5" rx="1" fill="currentColor" fill-opacity="0.25"/>
+              <line x1="8" y1="21" x2="16" y2="21" stroke-linecap="round"/>
+            </svg>
+            <span>游戏浮层</span>
+          </button>
+          <button class="nav-item" data-tab="diagnostics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <line x1="8" y1="9" x2="16" y2="9"/>
+              <line x1="8" y1="13" x2="13" y2="13"/>
+              <circle cx="15.5" cy="15.5" r="1.5"/>
+            </svg>
+            <span>设备诊断</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" data-tab="settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>设置</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Viewport -->
+      <main class="main-content">
+        <!-- TAB 1: Peripherals Dashboard -->
+        <section class="tab-panel active" id="tab-peripherals">
+          <div class="page-header">
+            <div>
+              <h1>已连接外设</h1>
+              <p class="subtitle">实时监测罗技 HID++、ROG、索尼蓝牙/USB、Xbox 与 PS5 DualSense 电量</p>
+            </div>
+            <div class="header-pills">
+              <div class="summary-pill">
+                <span class="dot dot-green"></span>
+                <span id="onlineCountText">0 台设备在线</span>
+              </div>
+              <button class="summary-pill accent clickable" id="btnQuickAutoHud">
+                <span class="dot dot-cyan"></span>
+                <span id="autoHudBadge">自动游戏 HUD: 开启</span>
+              </button>
+              <button class="btn-ghost" id="btnRefreshDevices" title="立即重新扫描所有外设">刷新扫描</button>
+              <button class="btn-ghost" id="btnDemoToggle" title="切换预览示例设备">示例预览</button>
+            </div>
+          </div>
+
+          <div class="peripheral-grid" id="peripheralGrid"></div>
+
+          <!-- Bottom PC Telemetry Snapshot Strip -->
+          <div class="snapshot-section">
+            <div class="section-label">PC 实时性能快照</div>
+            <div class="snapshot-strip">
+              <div class="snap-card" id="snapCpuCard">
+                <div class="snap-top">
+                  <span class="snap-title">CPU</span>
+                  <svg class="mini-spark" id="snapCpuSpark" viewBox="0 0 80 22"></svg>
+                </div>
+                <div class="snap-values mono" id="snapCpuValues">0% | --°C | -- GHz</div>
+              </div>
+
+              <div class="snap-card active-cyan" id="snapGpuCard">
+                <div class="snap-top">
+                  <span class="snap-title" id="snapGpuTitle">GPU</span>
+                  <svg class="mini-spark" id="snapGpuSpark" viewBox="0 0 80 22"></svg>
+                </div>
+                <div class="snap-values mono" id="snapGpuValues">0% | --°C | --W</div>
+              </div>
+
+              <div class="snap-card">
+                <div class="snap-top">
+                  <span class="snap-title">RAM</span>
+                  <div class="ram-mini-bar"><div class="ram-mini-fill" id="snapRamFill"></div></div>
+                </div>
+                <div class="snap-values mono" id="snapRamValues">0.0 / 0 GB</div>
+              </div>
+
+              <button class="btn-preview-hud" id="btnPreviewHud">
+                <span id="previewHudLabel">预览游戏浮层</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: System Monitor -->
+        <section class="tab-panel" id="tab-system">
+          <div class="page-header">
+            <div>
+              <h1>系统性能监控</h1>
+              <p class="subtitle">NVIDIA NVML 原生显卡遥测 + 无注入 ETW 实时帧率监测</p>
+            </div>
+            <div class="header-pills">
+              <div class="summary-pill" id="sysGameStatusPill">
+                <span class="dot dot-cyan"></span>
+                <span id="sysGameStatusText">桌面待机模式</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sys-grid">
+            <div class="panel-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-kicker">NVIDIA GPU · NVML</div>
+                  <h2 id="sysGpuName">NVIDIA GPU</h2>
+                </div>
+                <div class="big-stat cyan mono" id="sysGpuLoad">0%</div>
+              </div>
+              <div class="metrics-row">
+                <div class="metric-box"><label>核心温度</label><span class="mono" id="sysGpuTemp">-- °C</span></div>
+                <div class="metric-box"><label>实时功耗</label><span class="mono" id="sysGpuPower">-- W</span></div>
+                <div class="metric-box"><label>显存占用</label><span class="mono" id="sysGpuVram">-- / -- GB</span></div>
+                <div class="metric-box"><label>核心频率</label><span class="mono" id="sysGpuClock">-- MHz</span></div>
+              </div>
+              <div class="chart-box">
+                <svg id="chartGpu" viewBox="0 0 420 90" preserveAspectRatio="none"></svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="card-head">
+                <div>
+                  <div class="card-kicker">PROCESSOR</div>
+                  <h2 id="sysCpuName">CPU</h2>
+                </div>
+                <div class="big-stat green mono" id="sysCpuLoad">0%</div>
+              </div>
+              <div class="metrics-row">
+                <div class="metric-box"><label>封装温度</label><span class="mono" id="sysCpuTemp">-- °C</span></div>
+                <div class="metric-box"><label>封装功耗</label><span class="mono" id="sysCpuPower">-- W</span></div>
+                <div class="metric-box"><label>核心频率</label><span class="mono" id="sysCpuClock">-- GHz</span></div>
+                <div class="metric-box"><label>系统内存</label><span class="mono" id="sysRamDetail">-- GB</span></div>
+              </div>
+              <div class="chart-box">
+                <svg id="chartCpu" viewBox="0 0 420 90" preserveAspectRatio="none"></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card fps-banner">
+            <div>
+              <div class="card-kicker">ZERO-INJECTION ETW TELEMETRY</div>
+              <h2 id="sysFpsHeadline">实时帧率：-- FPS</h2>
+              <p class="subtitle" id="sysFpsSub">进入全屏或无边框全屏游戏时自动采集 DXGI / D3D9 帧率与 1% Low</p>
+            </div>
+            <div class="fps-banner-actions">
+              <button class="btn-primary" id="btnSysToggleHud">显示 / 隐藏浮层 (Alt+Z)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Game HUD Studio -->
+        <section class="tab-panel" id="tab-hud">
+          <div class="page-header">
+            <div>
+              <h1>游戏浮层工作室 (Game HUD)</h1>
+              <p class="subtitle">自定义屏幕四角位置、毛玻璃透明度与游戏内显示指标 · 快捷键 Alt+Z 显隐 / Alt+Shift+O 切角</p>
+            </div>
+            <div class="header-pills">
+              <button class="btn-ghost" id="btnTestToast">测试低电量提醒</button>
+              <button class="btn-primary" id="btnHudStudioPreview">实时开启 / 关闭浮层</button>
+            </div>
+          </div>
+
+          <div class="hud-studio-layout">
+            <!-- Visual Anchor Preview -->
+            <div class="panel-card hud-preview-panel">
+              <div class="card-kicker">屏幕显示位置（点击四角实时切换）</div>
+              <div class="monitor-canvas">
+                <button class="corner-zone tl" data-corner="TopLeft">左上角</button>
+                <button class="corner-zone tr" data-corner="TopRight">右上角</button>
+                <button class="corner-zone bl" data-corner="BottomLeft">左下角</button>
+                <button class="corner-zone br" data-corner="BottomRight">右下角</button>
+                <div class="monitor-center-label">GAME SCREEN · 16:9<br/><span>反作弊安全鼠标穿透浮层</span></div>
+              </div>
+
+              <div class="preset-row">
+                <button class="preset-card" data-layout="Detailed">
+                  <strong>详细卡片模式</strong>
+                  <span>FPS + 帧时间曲线 + CPU / GPU / RAM 进度条</span>
+                </button>
+                <button class="preset-card" data-layout="Compact">
+                  <strong>横向极简胶囊</strong>
+                  <span>单行超窄信息条，极致低遮挡</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Inspector Controls -->
+            <div class="panel-card hud-controls-panel">
+              <div class="card-kicker">显示指标与外观</div>
+
+              <div class="toggle-list">
+                <label class="toggle-row"><span>进入游戏自动显示浮层</span><input type="checkbox" id="optAutoShow" /></label>
+                <label class="toggle-row"><span>显示 FPS &amp; 1% Low</span><input type="checkbox" id="optShowFps" /></label>
+                <label class="toggle-row"><span>显示帧时间微波形图</span><input type="checkbox" id="optShowGraph" /></label>
+                <label class="toggle-row"><span>显示 CPU 状态</span><input type="checkbox" id="optShowCpu" /></label>
+                <label class="toggle-row"><span>显示 GPU / 显存 / 功耗</span><input type="checkbox" id="optShowGpu" /></label>
+                <label class="toggle-row"><span>显示 RAM 内存占用</span><input type="checkbox" id="optShowRam" /></label>
+                <label class="toggle-row"><span>游戏内低电量胶囊提醒</span><input type="checkbox" id="optLowBatAlert" /></label>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>背景透明度</span><span class="mono" id="valOpacity">88%</span></div>
+                <input type="range" id="rngOpacity" min="40" max="100" step="2" value="88" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>浮层缩放比例</span><span class="mono" id="valScale">100%</span></div>
+                <input type="range" id="rngScale" min="80" max="135" step="5" value="100" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Diagnostics -->
+        <section class="tab-panel" id="tab-diagnostics">
+          <div class="page-header">
+            <div>
+              <h1>设备扫描诊断与协议日志</h1>
+              <p class="subtitle">查看当前本机实时探测到的蓝牙 PnP、Logitech HID++、DualSense、XInput 与 ROG/Sony USB 设备</p>
+            </div>
+            <div class="header-pills">
+              <button class="btn-primary" id="btnDiagRefresh">重新探测硬件</button>
+            </div>
+          </div>
+
+          <div class="panel-card diag-table-wrap">
+            <table class="diag-table">
+              <thead>
+                <tr>
+                  <th>采集通道</th>
+                  <th>设备名称</th>
+                  <th>硬件标识 (VID / PID / PnP)</th>
+                  <th>原始状态</th>
+                </tr>
+              </thead>
+              <tbody id="diagTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: Settings -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="page-header">
+            <div>
+              <h1>应用设置</h1>
+              <p class="subtitle">托盘驻留、开机自启与底层传感器权限配置</p>
+            </div>
+          </div>
+
+          <div class="panel-card settings-card">
+            <label class="toggle-row">
+              <div>
+                <strong>关闭窗口时最小化至系统托盘</strong>
+                <div class="row-desc">销毁主界面 WebView2 以大幅降低后台常驻内存</div>
+              </div>
+              <input type="checkbox" id="optMinToTray" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>随 Windows 开机自动启动（静默托盘模式）</strong>
+                <div class="row-desc">注册当前用户 Run 启动项并携带 --minimized 参数</div>
+              </div>
+              <input type="checkbox" id="optStartup" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>启用深度 CPU 温度 / 功耗传感器 (LibreHardwareMonitor)</strong>
+                <div class="row-desc">需管理员权限读取 CPU 封装温度；关闭则仅使用纯用户态安全 API</div>
+              </div>
+              <input type="checkbox" id="optDeepCpu" />
+            </label>
+
+            <div class="slider-group" style="margin-top: 14px;">
+              <div class="slider-head">
+                <span>外设低电量告警阈值</span>
+                <span class="mono" id="valLowThreshold">20%</span>
+              </div>
+              <input type="range" id="rngLowThreshold" min="5" max="40" step="5" value="20" />
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
